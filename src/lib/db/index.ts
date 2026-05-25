@@ -1,7 +1,12 @@
-import { drizzle } from 'drizzle-orm/postgres-js';
-import postgres from 'postgres';
+import { drizzle } from 'drizzle-orm/d1';
+import { error } from '@sveltejs/kit';
 import * as schema from './schema';
-import 'dotenv/config';
 
-const client = postgres(process.env.POSTGRES_URL!);
-export const db = drizzle(client, { schema });
+export function getDb(platform: App.Platform | undefined) {
+	if (!platform?.env?.DB) {
+		throw error(500, 'D1 database binding (DB) not available');
+	}
+	return drizzle(platform.env.DB, { schema });
+}
+
+export type DB = ReturnType<typeof getDb>;

@@ -1,0 +1,25 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "jass-tracker",
+	"compatibility_date": "2026-05-01",
+	"compatibility_flags": ["nodejs_compat"],
+	"main": ".svelte-kit/cloudflare/_worker.js",
+	"assets": {
+		"binding": "ASSETS",
+		"directory": ".svelte-kit/cloudflare"
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "jass-tracker",
+			"database_id": "4f0bad52-4597-4081-b368-a137ac5eab91",
+			"migrations_dir": "./drizzle"
+		}
+	],
+	"observability": {
+		"enabled": true
+	},
+	"routes": [
+		{ "pattern": "jass-tracker.monterosa.dev", "custom_domain": true }
+	]
+}

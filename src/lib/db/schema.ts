@@ -1,55 +1,51 @@
-import type { InferSelectModel } from "drizzle-orm";
-import { integer, pgEnum, pgTable, primaryKey, timestamp, varchar } from "drizzle-orm/pg-core";
+import { sql, type InferSelectModel } from 'drizzle-orm';
+import { integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
-export const playersTable = pgTable("players", {
-	id: integer().primaryKey().generatedAlwaysAsIdentity(),
-	name: varchar({ length: 255 }).notNull(),
+export const playersTable = sqliteTable('players', {
+	id: integer().primaryKey({ autoIncrement: true }),
+	name: text({ length: 255 }).notNull()
 });
 export type Player = InferSelectModel<typeof playersTable>;
 
-export const gamesTable = pgTable("games", {
-	id: integer().primaryKey().generatedAlwaysAsIdentity(),
-	startedAt: timestamp("started_at", { mode: "date" })
+export const gamesTable = sqliteTable('games', {
+	id: integer().primaryKey({ autoIncrement: true }),
+	startedAt: integer('started_at', { mode: 'timestamp' })
 		.notNull()
-		.defaultNow(),
+		.default(sql`(unixepoch())`)
 });
 
-export const teamEnum = pgEnum("team", ["team1", "team2"]);
-
-export const gamePlayersTable = pgTable(
-	"game_players",
+export const gamePlayersTable = sqliteTable(
+	'game_players',
 	{
-		gameId: integer("game_id")
+		gameId: integer('game_id')
 			.notNull()
 			.references(() => gamesTable.id),
-		playerId: integer("player_id")
+		playerId: integer('player_id')
 			.notNull()
 			.references(() => playersTable.id),
-		team: teamEnum("team").notNull(),
+		team: text('team', { enum: ['team1', 'team2'] }).notNull()
 	},
-	(t) => [
-		primaryKey({ columns: [t.gameId, t.playerId] })
-	]
+	(t) => [primaryKey({ columns: [t.gameId, t.playerId] })]
 );
 
-export const roundModesTable = pgTable("round_modes", {
-	id: integer().primaryKey().generatedAlwaysAsIdentity(),
-	name: varchar({ length: 255 }).notNull(),
+export const roundModesTable = sqliteTable('round_modes', {
+	id: integer().primaryKey({ autoIncrement: true }),
+	name: text({ length: 255 }).notNull(),
 	multiplicator: integer().notNull()
-})
+});
 
-export const roundsTable = pgTable("rounds", {
-	gameId: integer("game_id")
-		.notNull()
-		.references(() => gamesTable.id),
-	roundModeId: integer("round_mode_id")
-		.notNull()
-		.references(() => roundModesTable.id),
-	team: teamEnum("team").notNull(),
-	score: integer(),
-	scoreMultiplied: integer("score_multiplied")
-},
-	(t) => [
-		primaryKey({ columns: [t.gameId, t.roundModeId, t.team] })
-	]
+export const roundsTable = sqliteTable(
+	'rounds',
+	{
+		gameId: integer('game_id')
+			.notNull()
+			.references(() => gamesTable.id),
+		roundModeId: integer('round_mode_id')
+			.notNull()
+			.references(() => roundModesTable.id),
+		team: text('team', { enum: ['team1', 'team2'] }).notNull(),
+		score: integer(),
+		scoreMultiplied: integer('score_multiplied')
+	},
+	(t) => [primaryKey({ columns: [t.gameId, t.roundModeId, t.team] })]
 );
